@@ -49,6 +49,7 @@ sources = ["hagezi-normal", "hagezi-threat-mini"]
 format = "adguard"
 tag = "user_child"
 sources = ["hagezi-nsfw"]
+endings = ["adult", "porn", "sex", "xxx"]  # every site under these; not possible on the ESP32
 
 [targets.adguard-gambling]
 format = "adguard"

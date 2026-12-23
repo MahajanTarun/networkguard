@@ -190,6 +190,25 @@ def test_change_notices_swapped_content():
     assert change({"a", "b", "c", "d"}, {"a", "b", "c", "e"}) == 0.25
 
 
+def test_whole_endings():
+    target = Target("t", "adguard", (), tag="user_child", endings=("xxx",))
+    compiled = merge(target, [{"a.xxx", "b.a.xxx", "xxx.example"}])
+    assert compiled.blocks == {"xxx.example"}
+    assert compiled.entries == 2
+    assert compiled.is_blocked("anything.xxx")
+    assert not compiled.is_blocked("notxxx.example")
+    assert emit(target, compiled).decode().splitlines()[1:] == [
+        "||xxx^$ctag=user_child",
+        "||xxx.example^$ctag=user_child",
+    ]
+    assert problems(target, compiled, ("time.example",)) == []
+    assert problems(target, compiled, ("time.xxx",))
+
+
+def test_a_list_cannot_block_a_whole_ending():
+    assert parse(["||com^", "com", "*.com", "0.0.0.0 com"]).domains == set()
+
+
 def test_emit_is_stable_and_tagged():
     target = Target("adguard-nsfw", "adguard", (), tag="user_child")
     content = emit(target, merge(target, [{"b.example", "a.example"}]))

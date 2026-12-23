@@ -50,7 +50,7 @@ Useful on its own, before any of our code exists.
 - [ ] Database migration 0001 from [doc 5](05-database-schema.md)
 - [ ] Policy JSON Schema and shared fixture file
 - [x] Compiler: fetch, parse, merge, validate, emit ([doc 3](03-policy-and-blocklists.md))
-- [ ] Block whole endings such as `.xxx` on AdGuard Home
+- [x] Block whole endings such as `.xxx` on AdGuard Home
 - [ ] Profiles, assignments, rules, precedence
 - [ ] AdGuard Home adapter with contract tests
 - [ ] Reconciler, probe, rollback

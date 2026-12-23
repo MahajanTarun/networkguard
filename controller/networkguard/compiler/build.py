@@ -11,18 +11,24 @@ ESP32_MAX_NAME = 98
 MAX_CHANGE = 0.30
 
 
+def _ending(name: str) -> str:
+    return name.rpartition(".")[2]
+
+
 @dataclass
 class Compiled:
     blocks: set[str]
     allows: set[str] = field(default_factory=set)  # exceptions below a domain that stays blocked
+    endings: frozenset[str] = frozenset()
     dropped_long: int = 0
 
     @property
     def entries(self) -> int:
-        return len(self.blocks) + len(self.allows)
+        return len(self.blocks) + len(self.allows) + len(self.endings)
 
     def is_blocked(self, name: str) -> bool:
-        return covered(name, self.blocks) and not covered(name, self.allows)
+        blocked = covered(name, self.blocks) or _ending(name) in self.endings
+        return blocked and not covered(name, self.allows)
 
 
 def merge(target: Target, lists: Iterable[Set[str]]) -> Compiled:
@@ -42,9 +48,12 @@ def merge(target: Target, lists: Iterable[Set[str]]) -> Compiled:
         dropped = len(blocks) - len(short)
         blocks = short
 
+    endings = frozenset(target.endings)
+    if endings:
+        blocks = {name for name in blocks if _ending(name) not in endings}
     blocks = without_covered(blocks)
     allows = {name for name in without_covered(allows) if any(p in blocks for p in parents(name))}
-    return Compiled(blocks, allows, dropped)
+    return Compiled(blocks, allows, endings, dropped)
 
 
 def problems(target: Target, compiled: Compiled, protected: Sequence[str]) -> list[str]:
@@ -74,7 +83,7 @@ def emit(target: Target, compiled: Compiled) -> bytes:
     suffix = f"^$ctag={target.tag}" if target.tag else "^"
     lines = [f"! NetworkGuard {target.name}"]
     lines += [f"@@||{name}{suffix}" for name in sorted(compiled.allows)]
-    lines += [f"||{name}{suffix}" for name in sorted(compiled.blocks)]
+    lines += [f"||{name}{suffix}" for name in sorted(compiled.blocks | compiled.endings)]
     return ("\n".join(lines) + "\n").encode("ascii")
 
 

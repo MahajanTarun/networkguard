@@ -12,6 +12,7 @@ from .domains import normalise
 ESP32_MAX_DOMAINS = 250_000
 ADGUARD_TAGS = {"user_admin", "user_child", "user_regular"}
 _ID = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
+_ENDING = re.compile(r"(?=.*[a-z])[a-z0-9-]{2,63}")
 
 
 class ConfigError(ValueError):
@@ -37,6 +38,7 @@ class Target:
     format: str  # "adguard" or "esp32"
     sources: tuple[str, ...]
     tag: str | None = None
+    endings: tuple[str, ...] = ()  # whole top-level domains, such as "xxx"
     rules: tuple[Rule, ...] = ()
     max_domains: int | None = None
 
@@ -66,7 +68,7 @@ def _domain(where: str, value: Any) -> str:
 
 def _target(name: str, table: Any, sources: dict[str, Source]) -> Target:
     where = f"targets.{name}"
-    _keys(where, table, {"format", "sources"}, {"tag", "rules", "max_domains"})
+    _keys(where, table, {"format", "sources"}, {"tag", "endings", "rules", "max_domains"})
     if table["format"] not in ("adguard", "esp32"):
         raise ConfigError(f"{where}: format must be 'adguard' or 'esp32'")
     esp32 = table["format"] == "esp32"
@@ -80,6 +82,14 @@ def _target(name: str, table: Any, sources: dict[str, Source]) -> Target:
     tag = table.get("tag")
     if tag is not None and (esp32 or tag not in ADGUARD_TAGS):
         raise ConfigError(f"{where}: tag must be one of {sorted(ADGUARD_TAGS)}, on adguard targets")
+
+    endings = table.get("endings", [])
+    if not isinstance(endings, list) or not all(
+        isinstance(ending, str) and _ENDING.fullmatch(ending) for ending in endings
+    ):
+        raise ConfigError(f'{where}: endings must be an array of names like "xxx", without a dot')
+    if endings and esp32:
+        raise ConfigError(f"{where}: the ESP32 firmware cannot block whole endings")
 
     rules = []
     for rule in table.get("rules", []):
@@ -95,7 +105,15 @@ def _target(name: str, table: Any, sources: dict[str, Source]) -> Target:
         raise ConfigError(f"{where}: max_domains must be a positive number")
     if esp32 and limit > ESP32_MAX_DOMAINS:
         raise ConfigError(f"{where}: max_domains cannot exceed {ESP32_MAX_DOMAINS} on an ESP32")
-    return Target(name, table["format"], tuple(table["sources"]), tag, tuple(rules), limit)
+    return Target(
+        name=name,
+        format=table["format"],
+        sources=tuple(table["sources"]),
+        tag=tag,
+        endings=tuple(endings),
+        rules=tuple(rules),
+        max_domains=limit,
+    )
 
 
 def load(path: Path) -> Config:

@@ -99,6 +99,10 @@ fetch -> parse -> normalise -> merge -> apply custom rules
 
 The 250,000 limit leaves headroom below the firmware's capacity, because the firmware **cuts off** lists that do not fit. The compiler never truncates.
 
+### Whole endings
+
+`endings` in `policy/sources.toml` blocks every site under a top-level domain, on AdGuard Home targets only. The adult list uses `adult`, `porn`, `sex` and `xxx`. Only this setting can do that: an ending that appears inside a downloaded list is ignored, so a faulty list cannot block all of `.com`.
+
 ### Usage
 
 From the repository root, with `controller` installed (`pip install ./controller`):
@@ -114,7 +118,7 @@ networkguard-compile build
 | Compiled list | Domains | Size |
 |---|---|---|
 | `adguard-baseline` | 295,530 | 6.7 MB |
-| `adguard-nsfw` | 316,340 | 11.0 MB |
+| `adguard-nsfw` | 315,285, including 4 whole endings | 11.0 MB |
 | `adguard-gambling` | 735,097 | 28.4 MB |
 | `adguard-bypass` | 15,453 | 0.6 MB |
 | `esp32-basic` | 223,535 | 5.0 MB |
@@ -160,7 +164,7 @@ Differences in the firmware that the compiler deals with:
 
 - **The most specific rule wins**, while in AdGuard Home an allow always wins. The compiler removes blocks below an allowed domain, so both give the same result.
 - **Names over 98 characters are left out**, because the firmware ignores them silently. This affected 7 names.
-- **Whole endings cannot be blocked.** OISD also lists `.adult`, `.porn`, `.sex` and `.xxx`, which the firmware cannot match. Sites under them are blocked only if listed by name. AdGuard Home can block endings, but HaGeZi's list does not include them, so this needs its own setting.
+- **Whole endings cannot be blocked.** OISD also lists `.adult`, `.porn`, `.sex` and `.xxx`, which the firmware cannot match. Sites under them are blocked only if listed by name. AdGuard Home can block them: see `endings` below.
 
 ## 3.8 Licences
 
