@@ -1,0 +1,73 @@
+# Blocklist sources and the lists compiled from them. See docs/03-policy-and-blocklists.md.
+
+# A list that would block any of these is rejected. Add your controller's name here.
+protected = [
+  "networkguard.home.arpa",
+  # list sources
+  "cdn.jsdelivr.net", "nsfw-small.oisd.nl",
+  # time
+  "pool.ntp.org", "time.google.com", "time.android.com", "time.apple.com", "time.windows.com",
+  # "is there internet?" checks
+  "connectivitycheck.gstatic.com", "connectivitycheck.android.com", "captive.apple.com",
+  "www.msftconnecttest.com", "detectportal.firefox.com",
+]
+
+[sources.hagezi-normal]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/multi.txt"
+license = "GPL-3.0"
+
+[sources.hagezi-light]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/light.txt"
+license = "GPL-3.0"
+
+[sources.hagezi-threat-mini]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.mini.txt"
+license = "GPL-3.0"
+
+[sources.hagezi-nsfw]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/nsfw.txt"
+license = "GPL-3.0"
+
+[sources.hagezi-gambling]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/gambling.txt"
+license = "GPL-3.0"
+
+[sources.hagezi-bypass]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/doh-vpn-proxy-bypass.txt"
+license = "GPL-3.0"
+
+[sources.oisd-nsfw-small]
+url = "https://nsfw-small.oisd.nl/"
+license = "GPL-3.0"
+
+# AdGuard Home: one list per category. A tag limits a list to clients that carry it.
+[targets.adguard-baseline]
+format = "adguard"
+sources = ["hagezi-normal", "hagezi-threat-mini"]
+
+[targets.adguard-nsfw]
+format = "adguard"
+tag = "user_child"
+sources = ["hagezi-nsfw"]
+
+[targets.adguard-gambling]
+format = "adguard"
+tag = "user_regular"
+sources = ["hagezi-gambling"]
+
+[targets.adguard-bypass]
+format = "adguard"
+tag = "user_admin"
+sources = ["hagezi-bypass"]
+
+# ESP32: one complete list per profile, including custom rules:
+#   [[targets.esp32-family.rules]]
+#   action = "allow"
+#   domain = "example.org"
+[targets.esp32-basic]
+format = "esp32"
+sources = ["hagezi-light", "hagezi-threat-mini"]
+
+[targets.esp32-family]
+format = "esp32"
+sources = ["hagezi-light", "hagezi-threat-mini", "oisd-nsfw-small"]
