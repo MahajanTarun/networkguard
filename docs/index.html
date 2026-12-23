@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetworkGuard: ad and adult-site filtering for your whole home</title>
+<meta name="description" content="Open-source DNS filter for home networks. Blocks ads, trackers, malware and adult sites on phones, computers and TVs, with a different profile for each device.">
+<meta property="og:title" content="NetworkGuard">
+<meta property="og:description" content="Open-source ad, tracker, malware and adult-site filtering for every device at home.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mahajantarun.github.io/networkguard/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d3fbb'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f5fa;--panel:#fff;--ink:#131a2e;--soft:#515b75;--line:#d5dbe9;--blue:#1d3fbb;--on-blue:#fff;--no:#b3261e;--yes:#176b45;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1424;--panel:#182038;--ink:#e9edf8;--soft:#a5afc9;--line:#2c3757;--blue:#93abff;--on-blue:#0f1424;--no:#ff9a90;--yes:#79d3a5}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+a{color:var(--blue);text-underline-offset:.2em}
+a:focus-visible,pre:focus-visible,.scroll:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+header .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between;align-items:center;padding-block:1.25rem}
+.name{font-weight:700;font-size:1.125rem}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
+h1,h2{line-height:1.12;letter-spacing:-.025em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.25rem,5.6vw,3.75rem);font-weight:750}
+h2{font-size:clamp(1.6rem,3.2vw,2.1rem);margin-bottom:.75rem}
+p{margin:0 0 1rem;max-width:62ch}
+.soft{color:var(--soft)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:center;padding-block:3rem 4.5rem}
+.hero p{font-size:1.2rem;margin:1.25rem 0 1.75rem}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{padding:.7rem 1.2rem;border-radius:.5rem;border:1px solid var(--blue);font-weight:600;text-decoration:none}
+.btn.main{background:var(--blue);color:var(--on-blue)}
+.btn:hover{text-decoration:underline}
+section{padding-block:3.5rem;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:.65rem .9rem .65rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child>*{border-bottom:0}
+thead th{color:var(--soft);font-weight:600;font-size:.95rem}
+tbody th{font-weight:600}
+.scroll{overflow-x:auto}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:1rem 1.25rem}
+.log caption{text-align:left;color:var(--soft);font-size:.95rem;padding-bottom:.4rem}
+.log th{font:500 .95rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.log td{padding-right:0;text-align:right;white-space:nowrap}
+.no{color:var(--no);font-weight:600}.yes{color:var(--yes);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.two>*{min-width:0}
+ul{margin:0;padding-left:1.2rem}li{margin-bottom:.5rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1rem;overflow-x:auto;font:.95rem/1.7 ui-monospace,SFMono-Regular,Menlo,monospace}
+footer{border-top:1px solid var(--line);padding-block:2rem 3rem;color:var(--soft)}
+@media(max-width:52rem){.hero,.two{grid-template-columns:1fr;gap:2rem}.hero{padding-block:1.5rem 3rem}section{padding-block:2.5rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="name">NetworkGuard</span>
+<nav aria-label="Main"><a href="#start">Try it</a><a href="https://github.com/MahajanTarun/networkguard/blob/main/docs/USER-GUIDE.md">User guide</a><a href="https://github.com/MahajanTarun/networkguard">GitHub</a></nav>
+</div></header>
+<main>
+<div class="wrap hero">
+<div>
+<h1>Fewer ads and no adult sites, on every device at home</h1>
+<p class="soft">NetworkGuard is an open-source DNS filter that runs on your own computer. Phones, laptops and TVs ask it where each site is, and it refuses the ones you don’t want.</p>
+<div class="actions"><a class="btn main" href="#start">Try it on your computer</a><a class="btn" href="https://github.com/MahajanTarun/networkguard">View the code</a></div>
+</div>
+<div class="log"><table>
+<caption>Results from a test with the family profile</caption>
+<tbody>
+<tr><th scope="row">www.hotstar.com</th><td class="yes">Allowed</td></tr>
+<tr><th scope="row">googleads.g.doubleclick.net</th><td class="no">Blocked: ads</td></tr>
+<tr><th scope="row">lgsmartad.com</th><td class="no">Blocked: TV ads</td></tr>
+<tr><th scope="row">www.irctc.co.in</th><td class="yes">Allowed</td></tr>
+<tr><th scope="row">something.xxx</th><td class="no">Blocked: adult</td></tr>
+<tr><th scope="row">events.airtel.tv</th><td class="no">Blocked: tracking</td></tr>
+<tr><th scope="row">www.wikipedia.org</th><td class="yes">Allowed</td></tr>
+</tbody></table></div>
+</div>
+
+<section><div class="wrap">
+<h2>A profile for each device</h2>
+<p class="soft">Give the children’s tablet stricter rules than the living-room TV. Add your own allowed and blocked sites on top.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Profiles"><table>
+<thead><tr><th scope="col">What is blocked</th><th scope="col">Basic</th><th scope="col">Family</th><th scope="col">Strict</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ads, trackers, TV and phone telemetry</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Malware, phishing and scams</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Adult sites, with Safe Search on</th><td class="soft">No</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Gambling, VPN and proxy sites</th><td class="soft">No</td><td class="soft">No</td><td>Yes</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section><div class="wrap two">
+<div><h2>What it does well</h2><ul>
+<li>Removes most ads on websites and in mobile apps and games.</li>
+<li>Cuts known ad and tracking addresses on Samsung, LG, Roku, Fire TV and Android TV.</li>
+<li>Checks every list before using it, so a broken download never replaces a good one.</li>
+<li>Tells you which rule blocked a site.</li>
+<li>Keeps the query log in your home. Lookups that aren’t blocked go to Cloudflare over an encrypted connection.</li>
+</ul></div>
+<div><h2>What it can’t do</h2><ul>
+<li>It can’t remove YouTube video ads. They come from the same addresses as the videos, so no DNS filter can.</li>
+<li>It can’t hide sponsored posts in social apps, or adult posts inside sites you allow.</li>
+<li>It works only on your home network, not on mobile data.</li>
+<li>Someone determined can go around it with a VPN.</li>
+</ul></div>
+</div></section>
+
+<section id="start"><div class="wrap two">
+<div><h2>Try it without changing your network</h2>
+<p>You need Docker and Python 3.12 or newer. The trial runs only on your computer and tests itself before it says it works.</p>
+<p>To protect the whole home, run it on an always-on Linux computer and point your router to it. The <a href="https://github.com/MahajanTarun/networkguard/blob/main/docs/USER-GUIDE.md#2-protect-the-whole-home">user guide</a> covers each step, and how to undo it.</p></div>
+<div><pre tabindex="0"><code>git clone https://github.com/MahajanTarun/networkguard
+cd networkguard
+python3 -m pip install idna
+./networkguard.sh start</code></pre></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Where the project stands</h2>
+<p class="soft">This is early software. Help is welcome, especially tests on real routers and TVs.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Project status"><table><tbody>
+<tr><th scope="row">Home filter with web dashboard</th><td>Works in tests, not yet proven on a real home network. The dashboard is AdGuard Home’s.</td></tr>
+<tr><th scope="row">ESP32-S3 appliance</th><td>Lists are built. Not tested on a board.</td></tr>
+<tr><th scope="row">Android app</th><td>Planned</td></tr>
+<tr><th scope="row">Office and multi-site management</th><td>Planned</td></tr>
+</tbody></table></div>
+<p style="margin-top:1rem"><a href="https://github.com/MahajanTarun/networkguard/blob/main/docs/IMPLEMENTATION-PLAN.md">Read the full plan</a> or <a href="https://github.com/MahajanTarun/networkguard/blob/main/CONTRIBUTING.md">see how to contribute</a>.</p>
+</div></section>
+</main>
+<footer><div class="wrap"><p>Built on <a href="https://github.com/AdguardTeam/AdGuardHome">AdGuard Home</a>, with lists from <a href="https://github.com/hagezi/dns-blocklists">HaGeZi</a>, <a href="https://oisd.nl">OISD</a> and <a href="https://github.com/StevenBlack/hosts">StevenBlack</a>. Not affiliated with any of them. NetworkGuard’s own code is licensed under Apache-2.0.</p></div></footer>
+</body>
+</html>

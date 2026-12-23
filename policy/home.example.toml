@@ -1,0 +1,28 @@
+# Settings for one home. The first start copies this file to policy/home.toml, which is yours to
+# edit and is never committed. After a change, run: ./networkguard.sh start
+
+# Where devices reach the filter.
+#   Trial on this computer:  listen = "127.0.0.1" and port = 5354. Affects nothing else.
+#   For the whole network:   listen = this server's own LAN address, such as "192.168.1.10",
+#                            and port = 53.
+listen = "127.0.0.1"
+port = 5354
+
+# The web dashboard is at http://127.0.0.1:8053, reachable only from this computer.
+dashboard_port = 8053
+
+# For every device not listed below:
+#   basic   ads, trackers, malware, scams
+#   family  basic + adult sites, Safe Search, YouTube Restricted Mode
+#   strict  family + gambling, VPN and proxy sites
+#   off     no filtering
+profile = "family"
+
+# Sites to always allow or always block, for every device.
+allow = []
+block = []
+
+# Different settings for one device. Give it a fixed address in your router first.
+# [devices.living-room-tv]
+# ip = "192.168.1.30"
+# profile = "basic"

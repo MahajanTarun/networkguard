@@ -4,7 +4,7 @@
 protected = [
   "networkguard.home.arpa",
   # list sources
-  "cdn.jsdelivr.net", "nsfw-small.oisd.nl",
+  "cdn.jsdelivr.net", "nsfw.oisd.nl", "nsfw-small.oisd.nl", "raw.githubusercontent.com",
   # time
   "pool.ntp.org", "time.google.com", "time.android.com", "time.apple.com", "time.windows.com",
   # "is there internet?" checks
@@ -12,21 +12,45 @@ protected = [
   "www.msftconnecttest.com", "detectportal.firefox.com",
 ]
 
-[sources.hagezi-normal]
-url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/multi.txt"
+[sources.hagezi-pro]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt"
+license = "GPL-3.0"
+
+[sources.hagezi-popups]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/popupads.txt"
 license = "GPL-3.0"
 
 [sources.hagezi-light]
 url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/light.txt"
 license = "GPL-3.0"
 
+[sources.hagezi-threat-medium]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.medium.txt"
+license = "GPL-3.0"
+
 [sources.hagezi-threat-mini]
 url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.mini.txt"
+license = "GPL-3.0"
+
+[sources.hagezi-scams]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/fake.txt"
 license = "GPL-3.0"
 
 [sources.hagezi-nsfw]
 url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/nsfw.txt"
 license = "GPL-3.0"
+
+[sources.hagezi-unsafe-search]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/nosafesearch.txt"
+license = "GPL-3.0"
+
+[sources.oisd-nsfw]
+url = "https://nsfw.oisd.nl/"
+license = "GPL-3.0"
+
+[sources.stevenblack-porn]
+url = "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/porn-only/hosts"
+license = "MIT"
 
 [sources.hagezi-gambling]
 url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/gambling.txt"
@@ -40,15 +64,57 @@ license = "GPL-3.0"
 url = "https://nsfw-small.oisd.nl/"
 license = "GPL-3.0"
 
+# Advertising and tracking built into TVs, streaming sticks and phones.
+[sources.tv-samsung]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.samsung.txt"
+license = "GPL-3.0"
+
+[sources.tv-lgwebos]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.lgwebos.txt"
+license = "GPL-3.0"
+
+[sources.tv-roku]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.roku.txt"
+license = "GPL-3.0"
+
+[sources.tv-amazon]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.amazon.txt"
+license = "GPL-3.0"
+
+[sources.tv-xiaomi]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.xiaomi.txt"
+license = "GPL-3.0"
+
+[sources.tv-huawei]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.huawei.txt"
+license = "GPL-3.0"
+
+[sources.tv-oppo-realme]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.oppo-realme.txt"
+license = "GPL-3.0"
+
+[sources.tv-vivo]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.vivo.txt"
+license = "GPL-3.0"
+
+[sources.tv-tiktok]
+url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.tiktok.txt"
+license = "GPL-3.0"
+
 # AdGuard Home: one list per category. A tag limits a list to clients that carry it.
 [targets.adguard-baseline]
 format = "adguard"
-sources = ["hagezi-normal", "hagezi-threat-mini"]
+sources = [
+  "hagezi-pro", "hagezi-popups", "hagezi-threat-medium", "hagezi-scams",
+  "tv-samsung", "tv-lgwebos", "tv-roku", "tv-amazon", "tv-xiaomi",
+  "tv-huawei", "tv-oppo-realme", "tv-vivo", "tv-tiktok",
+]
 
 [targets.adguard-nsfw]
 format = "adguard"
 tag = "user_child"
-sources = ["hagezi-nsfw"]
+# Search engines without Safe Search are included, because they show adult results.
+sources = ["hagezi-nsfw", "oisd-nsfw", "stevenblack-porn", "hagezi-unsafe-search"]
 endings = ["adult", "porn", "sex", "xxx"]  # every site under these; not possible on the ESP32
 
 [targets.adguard-gambling]
@@ -67,8 +133,16 @@ sources = ["hagezi-bypass"]
 #   domain = "example.org"
 [targets.esp32-basic]
 format = "esp32"
-sources = ["hagezi-light", "hagezi-threat-mini"]
+sources = [
+  "hagezi-light", "hagezi-threat-mini",
+  "tv-samsung", "tv-lgwebos", "tv-roku", "tv-amazon", "tv-xiaomi",
+  "tv-huawei", "tv-oppo-realme", "tv-vivo", "tv-tiktok",
+]
 
 [targets.esp32-family]
 format = "esp32"
-sources = ["hagezi-light", "hagezi-threat-mini", "oisd-nsfw-small"]
+sources = [
+  "hagezi-light", "hagezi-threat-mini", "oisd-nsfw-small",
+  "tv-samsung", "tv-lgwebos", "tv-roku", "tv-amazon", "tv-xiaomi",
+  "tv-huawei", "tv-oppo-realme", "tv-vivo", "tv-tiktok",
+]

@@ -110,6 +110,16 @@ def test_large_changes_are_held(site, names, status):
     assert site.active == (names if status == "activated" else domains(0, 100))
 
 
+def test_large_change_after_editing_the_sources_is_expected(site):
+    site.build()
+    site.config.targets["home"] = Target(
+        "home", "esp32", ("ads", "more"), max_domains=1000
+    )
+    site.config.sources["more"] = Source("more", "https://lists.example/more", "MIT")
+    assert site.build(domains(0, 300))[1].status == "activated"
+    assert site.build(domains(0, 600))[1].status == "held"
+
+
 def test_held_version_can_be_approved(site):
     site.build()
     held = site.build(domains(0, 150))[1].sha256

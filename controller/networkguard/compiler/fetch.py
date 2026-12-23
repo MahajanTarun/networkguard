@@ -2,16 +2,20 @@
 
 import http.client
 import ipaddress
+import os
 import socket
 import ssl
 import time
 import zlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 _NAT64 = ipaddress.ip_network("64:ff9b::/96")
 _REDIRECTS = {301, 302, 303, 307, 308}
+# The operating system's trusted certificates: macOS, then Debian and Ubuntu.
+_SYSTEM_CERTIFICATES = ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt")
 
 
 class FetchError(Exception):
@@ -36,6 +40,20 @@ def is_public(address: str) -> bool:
         elif ip in _NAT64:
             ip = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
     return ip.is_global and not ip.is_multicast
+
+
+def trusted_context() -> ssl.SSLContext:
+    """Verify servers, using the system's certificates if this Python came without any.
+
+    Python from python.org has none on macOS until its "Install Certificates" script is run.
+    """
+    paths = ssl.get_default_verify_paths()
+    configured = paths.openssl_cafile_env in os.environ or paths.openssl_capath_env in os.environ
+    if not (paths.cafile or paths.capath or configured):
+        for path in _SYSTEM_CERTIFICATES:
+            if Path(path).is_file():
+                return ssl.create_default_context(cafile=path)
+    return ssl.create_default_context()
 
 
 class _PinnedConnection(http.client.HTTPSConnection):
@@ -63,7 +81,7 @@ class Fetcher:
     attempts: int = 3
     retry_delay: float = 2.0
     allowed: Callable[[str], bool] = is_public
-    context: ssl.SSLContext = field(default_factory=ssl.create_default_context)
+    context: ssl.SSLContext = field(default_factory=trusted_context)
 
     def get(self, url: str, etag: str | None = None) -> Response:
         for attempt in range(1, self.attempts + 1):

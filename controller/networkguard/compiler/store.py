@@ -111,6 +111,12 @@ class Store:
         sha256 = self.state(target)["active"]
         return self.path(target, sha256).read_bytes() if sha256 else None
 
+    def definition(self, target: str) -> list[Any] | None:
+        """The sources and settings that produced the active version."""
+        state = self.state(target)
+        active = [v for v in state["versions"] if v["sha256"] == state["active"]]
+        return active[0]["report"].get("definition") if active else None
+
     def save(self, target: str, content: bytes, report: dict[str, Any], held: str | None) -> str:
         """Store a version, and use it at once unless there is a reason to hold it."""
         sha256 = hashlib.sha256(content).hexdigest()

@@ -81,6 +81,7 @@ def compile_target(
         result.status, result.reasons = "rejected", reasons
         return result
 
+    definition = [list(target.sources), list(target.endings), target.tag]
     previous = store.active(name)
     if previous == content:
         store.clear_held(name)
@@ -88,7 +89,9 @@ def compile_target(
         return result
     if previous is not None:
         share = change(read_entries(previous), read_entries(content))
-        if share > MAX_CHANGE:
+        # A large change is expected after the sources were edited, so do not hold it for that.
+        edited = store.definition(name) != definition
+        if share > MAX_CHANGE and not edited:
             result.reasons.append(f"{share:.0%} of the list changed")
         if store.state(name)["pinned"]:
             result.reasons.append("an older version was chosen by hand")
@@ -97,6 +100,7 @@ def compile_target(
 
     report: dict[str, Any] = asdict(result)
     del report["sha256"]
+    report["definition"] = definition
     held = "; ".join(result.reasons) or None
     result.sha256 = store.save(name, content, report, held)
     return result

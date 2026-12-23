@@ -8,7 +8,14 @@ import threading
 
 import pytest
 
-from networkguard.compiler.fetch import Fetcher, FetchError, RefusedError, is_public
+from networkguard.compiler import fetch
+from networkguard.compiler.fetch import (
+    Fetcher,
+    FetchError,
+    RefusedError,
+    is_public,
+    trusted_context,
+)
 
 LIST = b"||example.com^\n" * 5000
 
@@ -126,6 +133,31 @@ def test_untrusted_certificate(server, fetcher):
     with pytest.raises(FetchError, match="(?i)certificate"):
         fetcher.get(server.url + "/list")
     assert server.hits == []
+
+
+@pytest.fixture
+def bare_python(monkeypatch, certificate):
+    """A Python without certificates, on a system that has one."""
+    paths = ssl.get_default_verify_paths()._replace(cafile=None, capath=None)
+    monkeypatch.setattr(ssl, "get_default_verify_paths", lambda: paths)
+    monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+    monkeypatch.delenv("SSL_CERT_DIR", raising=False)
+    monkeypatch.setattr(
+        fetch, "_SYSTEM_CERTIFICATES", ("/does/not/exist", str(certificate / "cert.pem"))
+    )
+
+
+def test_system_certificates_are_used_when_python_has_none(server, fetcher, bare_python):
+    fetcher.context = trusted_context()
+    assert fetcher.context.verify_mode == ssl.CERT_REQUIRED and fetcher.context.check_hostname
+    assert fetcher.get(server.url + "/list").body == LIST
+
+
+def test_an_explicit_certificate_setting_is_respected(server, fetcher, bare_python, monkeypatch):
+    monkeypatch.setenv("SSL_CERT_FILE", "/chosen/but/missing.pem")
+    fetcher.context = trusted_context()
+    with pytest.raises(FetchError, match="(?i)certificate"):
+        fetcher.get(server.url + "/list")
 
 
 def test_default_settings_refuse_local_servers(server):

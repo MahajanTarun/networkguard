@@ -33,15 +33,15 @@ S1 to S3 results: [decision 0001](decisions/0001-adguard-client-tags.md). Repeat
 
 ## M1. Home DNS filtering (S)
 
-Useful on its own, before any of our code exists.
+Useful on its own. Built as `controller/networkguard/home`, started with `./networkguard.sh start`, instead of a separate `deploy/home`.
 
 - [x] Licence: Apache-2.0
-- [ ] Repository, contribution guide, CI skeleton
-- [ ] `deploy/home` with AdGuard Home only, versions pinned
+- [x] Repository, contribution guide, CI skeleton
+- [x] AdGuard Home only, version pinned by digest
 - [ ] Installer with checks for port 53, static address and an existing DNS server
-- [ ] Public lists added directly: HaGeZi Normal and Threat mini, plus NSFW if the whole home wants it
-- [ ] Undo and recovery guide
-- [ ] `tests/dns` probe script
+- [x] Compiled lists with a profile per home and per device, wider TV, adult and scam coverage
+- [x] Undo and recovery guide ([user guide](USER-GUIDE.md#3-undo)), not yet tried on a real router
+- [x] DNS probe after every start, and a `check` command
 
 **Gate:** 7 days as the home's DNS server with no unplanned outage. The undo steps have been tried for real.
 

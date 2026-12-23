@@ -72,13 +72,14 @@ Downloaded and counted on 22 December 2026. "Merged" removes duplicates and any 
 
 | Category | Linux | ESP32 and older Android |
 |---|---|---|
-| Ads, trackers | HaGeZi Normal | HaGeZi Light |
-| Malware, phishing | HaGeZi Threat mini | HaGeZi Threat mini |
-| Adult content | HaGeZi NSFW | OISD NSFW small |
+| Ads, trackers | HaGeZi Pro and Pop-Up Ads | HaGeZi Light |
+| TV, streaming-stick and phone telemetry | HaGeZi Native Tracker lists for 9 brands | The same |
+| Malware, phishing, scams | HaGeZi Threat medium and Fake | HaGeZi Threat mini |
+| Adult content | HaGeZi NSFW, OISD NSFW full, StevenBlack porn, and search engines without Safe Search | OISD NSFW small |
 | Gambling | HaGeZi Gambling | Not offered |
 | Bypass | HaGeZi DoH/VPN/proxy bypass | Not offered |
 
-The ESP32 adult list has about 5% as many entries as the Linux one. It aims at popular sites, so the difference in daily use should be smaller than that, but coverage **is** lower and the dashboard must say so.
+The ESP32 adult list has about 3% as many entries as the Linux one. It aims at popular sites, so the difference in daily use should be smaller than that, but coverage **is** lower and the dashboard must say so.
 
 ## 3.5 Compiler
 
@@ -94,7 +95,7 @@ fetch -> parse -> normalise -> merge -> apply custom rules
 - **Exceptions in a list** (`@@||domain^`) affect only that list. Otherwise an advertising list could unblock an adult site.
 - **Normalise:** lower case, IDNA to ASCII, drop IP addresses and invalid names.
 - **Reject** a list that is empty, blocks a protected domain (the controller, NTP servers, list sources, connectivity checks), or exceeds **250,000** domains on an ESP32.
-- **Hold for approval** if more than 30% of the active list was added or removed. This compares content, not only size.
+- **Hold for approval** if more than 30% of the active list was added or removed. This compares content, not only size. The hold is skipped once after the sources of that list were edited, because a large change is then expected.
 - **Keep** the last 5 good versions. A rollback stays in force: later versions are held until someone approves one.
 
 The 250,000 limit leaves headroom below the firmware's capacity, because the firmware **cuts off** lists that do not fit. The compiler never truncates.
@@ -117,16 +118,16 @@ networkguard-compile build
 
 | Compiled list | Domains | Size |
 |---|---|---|
-| `adguard-baseline` | 295,530 | 6.7 MB |
-| `adguard-nsfw` | 315,285, including 4 whole endings | 11.0 MB |
+| `adguard-baseline` | 489,529 | 10.7 MB |
+| `adguard-nsfw` | 632,747, including 4 whole endings | 22.7 MB |
 | `adguard-gambling` | 735,097 | 28.4 MB |
 | `adguard-bypass` | 15,453 | 0.6 MB |
-| `esp32-basic` | 223,535 | 5.0 MB |
-| `esp32-family` | 240,213 | 5.3 MB |
+| `esp32-basic` | 224,754 | 5.0 MB |
+| `esp32-family` | 241,445 | 5.3 MB |
 
-A full run took about 6 seconds and 420 MB of memory on an Apple M4 Pro. AdGuard Home v1.0.3 accepted every rule in its four lists and made the expected decision in 8,800 lookups. The ESP32 lists have not been loaded on a board yet.
+AdGuard Home v1.0.3 loaded every rule. With all four lists it used about 920 MiB of memory, with a peak of 1,050 MiB. An earlier, smaller set of lists made the expected decision in 8,800 lookups; that test has not been repeated with this set. The ESP32 lists have not been loaded on a board yet.
 
-`esp32-family` has under 10,000 domains to spare. When it outgrows the limit, new versions will be rejected and the last good one stays, so it will need a smaller source.
+`esp32-family` has under 9,000 domains to spare. When it outgrows the limit, new versions will be rejected and the last good one stays, so it will need a smaller source.
 
 ## 3.6 Output for AdGuard Home
 

@@ -2,7 +2,34 @@
 
 Open-source ad, tracker, malware and adult-content filtering for home and office networks. One policy, three platforms: a Linux server, an ESP32-S3 appliance and Android devices.
 
-**Status:** early development. The list compiler works. Nothing is ready to install yet.
+**[Website](https://mahajantarun.github.io/networkguard/)** · **[User guide](docs/USER-GUIDE.md)**
+
+## Quick start
+
+With Docker running and Python 3.12 or newer:
+
+```bash
+python3 -m pip install idna
+```
+
+```bash
+./networkguard.sh start
+```
+
+This starts a trial on your own computer, with a web dashboard. It does not touch your network until you [point your router to it](docs/USER-GUIDE.md#2-protect-the-whole-home).
+
+## Status
+
+Early development.
+
+| Part | State |
+|---|---|
+| Blocklist compiler: 22 sources, checked and merged | Works |
+| Home filter: profiles, per-device settings, Safe Search, dashboard | Works in tests. Not yet proven on a real home network |
+| NetworkGuard's own controller and dashboard | Not started. The dashboard today is AdGuard Home's |
+| ESP32-S3 appliance | Lists are built. Not tested on a board |
+| Android app | Not started |
+| Office and multi-site management | Not started |
 
 ## How it works
 
@@ -12,10 +39,11 @@ It does not block YouTube video ads or sponsored posts, and a determined user ca
 
 ## Documents
 
-Start with the implementation plan.
+To use it, read the user guide. To work on it, start with the implementation plan.
 
 | Document | Contents |
 |---|---|
+| [User guide](docs/USER-GUIDE.md) | Setup, profiles, what is blocked on each platform, undo |
 | [Implementation plan](docs/IMPLEMENTATION-PLAN.md) | Milestones, tasks, gates, risks, first steps |
 | [1. Requirements](docs/01-requirements.md) | Scope, decisions, corrections, open questions |
 | [2. Architecture](docs/02-architecture.md) | Components, flows, failure behaviour, repository layout |
@@ -29,7 +57,11 @@ Start with the implementation plan.
 
 ## Built on
 
-[AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) (GPL-3.0), [ESP32_AdBlocker](https://github.com/s60sc/ESP32_AdBlocker) (AGPL-3.0), [HaGeZi DNS Blocklists](https://github.com/hagezi/dns-blocklists) (GPL-3.0), [OISD](https://oisd.nl) (GPL-3.0) and [RethinkDNS](https://github.com/celzero/rethink-app) (Apache-2.0).
+[AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) (GPL-3.0), [ESP32_AdBlocker](https://github.com/s60sc/ESP32_AdBlocker) (AGPL-3.0), [HaGeZi DNS Blocklists](https://github.com/hagezi/dns-blocklists) (GPL-3.0), [OISD](https://oisd.nl) (GPL-3.0), [StevenBlack hosts](https://github.com/StevenBlack/hosts) (MIT) and [RethinkDNS](https://github.com/celzero/rethink-app) (Apache-2.0).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
