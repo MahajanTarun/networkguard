@@ -39,9 +39,9 @@ class AdGuard:
         login = base64.b64encode(f"admin:{password}".encode()).decode()
         self._headers = {"Authorization": f"Basic {login}", "Content-Type": "application/json"}
 
-    def call(self, path: str, body: Any = None) -> Any:
+    def call(self, path: str, body: Any = None, method: str | None = None) -> Any:
         data = None if body is None else json.dumps(body).encode()
-        request = urllib.request.Request(self._base + path, data, self._headers)
+        request = urllib.request.Request(self._base + path, data, self._headers, method=method)
         try:
             with urllib.request.urlopen(request, timeout=120) as reply:
                 text = reply.read().decode()

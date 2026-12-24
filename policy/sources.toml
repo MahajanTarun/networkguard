@@ -146,3 +146,13 @@ sources = [
   "tv-samsung", "tv-lgwebos", "tv-roku", "tv-amazon", "tv-xiaomi",
   "tv-huawei", "tv-oppo-realme", "tv-vivo", "tv-tiktok",
 ]
+
+# AdGuard Home on a small device: one compact list for everyone (docs/SMALL-DEVICE.md).
+[targets.adguard-compact]
+format = "adguard"
+sources = [
+  "hagezi-light", "hagezi-threat-mini", "oisd-nsfw-small",
+  "tv-samsung", "tv-lgwebos", "tv-roku", "tv-amazon", "tv-xiaomi",
+  "tv-huawei", "tv-oppo-realme", "tv-vivo", "tv-tiktok",
+]
+endings = ["adult", "porn", "sex", "xxx"]

@@ -1,0 +1,35 @@
+#!/sbin/openrc-run
+name="NetworkGuard DNS"
+supervisor=supervise-daemon
+command=/opt/networkguard/start.sh
+output_log=/var/log/networkguard.log
+error_log=/var/log/networkguard.log
+respawn_delay=5
+respawn_max=0
+
+depend() {
+	need localmount
+	# Start after any firewall service, so that it cannot remove the rules added below.
+	after bootmisc net iptables nftables $(cd /etc/init.d && ls | grep firewall)
+}
+
+each_rule() {
+	for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16; do
+		for proto in udp tcp; do
+			"$ipt" "$1" INPUT -s "$net" -p "$proto" --dport 53 -j ACCEPT 2>/dev/null
+		done
+	done
+	return 0
+}
+
+start_pre() {
+	# If there is a firewall, let the home network ask DNS questions.
+	ipt=$(command -v iptables-legacy || command -v iptables) || return 0
+	each_rule -D
+	each_rule -I
+}
+
+stop_post() {
+	ipt=$(command -v iptables-legacy || command -v iptables) || return 0
+	each_rule -D
+}

@@ -44,6 +44,7 @@ To use it, read the user guide. To work on it, start with the implementation pla
 | Document | Contents |
 |---|---|
 | [User guide](docs/USER-GUIDE.md) | Setup, profiles, what is blocked on each platform, undo |
+| [Small Linux devices](docs/SMALL-DEVICE.md) | Old tablets and boards without Docker |
 | [Implementation plan](docs/IMPLEMENTATION-PLAN.md) | Milestones, tasks, gates, risks, first steps |
 | [1. Requirements](docs/01-requirements.md) | Scope, decisions, corrections, open questions |
 | [2. Architecture](docs/02-architecture.md) | Components, flows, failure behaviour, repository layout |
